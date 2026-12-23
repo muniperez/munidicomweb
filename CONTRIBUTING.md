@@ -35,3 +35,9 @@ dotnet run --project src/MuniDicom.Server   # http://localhost:8080
 ## Reporting security issues
 
 Please do not open public issues for vulnerabilities; contact the maintainer privately instead.
+
+## Releasing
+
+1. In a pull request, set `<Version>` in `Directory.Build.props` to the new version, and merge it.
+2. Tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. CI checks that the tag matches `<Version>`, then publishes `ghcr.io/muniperez/munidicomweb:X.Y.Z` and `:X.Y`.
