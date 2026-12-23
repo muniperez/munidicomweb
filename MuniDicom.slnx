@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MuniDicom.Core/MuniDicom.Core.csproj" />
+    <Project Path="src/MuniDicom.Server/MuniDicom.Server.csproj" />
+    <Project Path="src/MuniDicom.Storage/MuniDicom.Storage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MuniDicom.Tests/MuniDicom.Tests.csproj" />
+  </Folder>
+</Solution>

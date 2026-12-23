@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Test output
+TestResults/
+coverage*/
+*.trx
+
+# Local data (SQLite databases, file-system blob storage)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Scratch
+.scratch/
