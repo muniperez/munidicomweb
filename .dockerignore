@@ -8,7 +8,7 @@
 .vs/
 .idea/
 .vscode/
-data/
+/data/
 tests/
 *.md
 docker-compose*.yml

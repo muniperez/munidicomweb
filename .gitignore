@@ -17,7 +17,7 @@ coverage*/
 *.trx
 
 # Local data (SQLite databases, file-system blob storage)
-data/
+/data/
 *.db
 *.db-shm
 *.db-wal
