@@ -29,7 +29,7 @@ docker run -d --name munidicom -p 8080:8080 -v munidicom-data:/data ghcr.io/muni
 curl http://localhost:8080/health          # {"status":"Healthy"}
 ```
 
-Images for `linux/amd64` and `linux/arm64` are published from `main` as `:latest` and `:sha-<commit>`. To build locally:
+Images for `linux/amd64` and `linux/arm64` are published to `ghcr.io/muniperez/munidicomweb`. Releases are tagged `:X.Y.Z` and `:X.Y`; pin one of these in deployments. `main` also publishes `:latest` and `:sha-<commit>`. To build locally:
 `docker build -t munidicom:dev .`
 
 Or with compose (optional `postgres`, `minio` and `azurite` profiles; see comments in `docker-compose.yml`):
