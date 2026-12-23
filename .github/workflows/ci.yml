@@ -67,6 +67,7 @@ jobs:
             type=sha,format=long,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=ref,event=pr
           labels: |
             org.opencontainers.image.licenses=GPL-3.0-or-later
       - name: Build (linux/amd64, linux/arm64) and publish
