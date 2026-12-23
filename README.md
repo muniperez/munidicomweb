@@ -25,10 +25,12 @@ API versions (`/v1`, `/v2`) and **data partitions** — so applications written 
 ## Quick start
 
 ```bash
-docker build -t munidicom:dev .
-docker run -d --name munidicom -p 8080:8080 -v munidicom-data:/data munidicom:dev
+docker run -d --name munidicom -p 8080:8080 -v munidicom-data:/data ghcr.io/muniperez/munidicomweb:latest
 curl http://localhost:8080/health          # {"status":"Healthy"}
 ```
+
+Images for `linux/amd64` and `linux/arm64` are published from `main` as `:latest` and `:sha-<commit>`. To build locally:
+`docker build -t munidicom:dev .`
 
 Or with compose (optional `postgres`, `minio` and `azurite` profiles; see comments in `docker-compose.yml`):
 
@@ -233,4 +235,4 @@ in-memory host. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md
 
 ## License
 
-[MIT](LICENSE) © Muni Perez. DICOM® is the registered trademark of NEMA.
+[GNU GPL v3.0](LICENSE) © Muni Perez. DICOM® is the registered trademark of NEMA.
