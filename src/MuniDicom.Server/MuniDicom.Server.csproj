@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>MuniDicom.Server</RootNamespace>
+    <AssemblyName>MuniDicom.Server</AssemblyName>
+    <Description>munidicom DICOMweb HTTP server.</Description>
+    <UserSecretsId>munidicom-server</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MuniDicom.Core\MuniDicom.Core.csproj" />
+    <ProjectReference Include="..\MuniDicom.Storage\MuniDicom.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MuniDicom.Tests" />
+  </ItemGroup>
+
+</Project>
