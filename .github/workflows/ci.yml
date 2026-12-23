@@ -20,7 +20,7 @@ jobs:
         run: dotnet restore
       - name: Build (warnings as errors)
         run: dotnet build --no-restore -c Release
-      - name: Test (includes Testcontainers: Azurite, MinIO, PostgreSQL)
+      - name: "Test (includes Testcontainers: Azurite, MinIO, PostgreSQL)"
         run: dotnet test --no-build -c Release --logger "trx;LogFileName=results.trx"
       - name: Upload test results
         if: always()
