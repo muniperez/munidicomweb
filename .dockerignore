@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/testdata/
+.git/
+.github/
+.scratch/
+.vs/
+.idea/
+.vscode/
+data/
+tests/
+*.md
+docker-compose*.yml
+Dockerfile
