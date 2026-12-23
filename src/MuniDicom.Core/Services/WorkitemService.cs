@@ -178,7 +178,7 @@ public sealed class WorkitemService(MuniDicomDbContext db, PartitionService part
             {
                 if (current == requested && entity.TransactionUid == transactionUid)
                 {
-                    warning = $"299 munidicom: The UPS is already in the requested state of {requested}.";
+                    warning = $"299 munidicom \"The UPS is already in the requested state of {requested}.\"";
                 }
                 else if (current != ProcedureStepStates.InProgress)
                 {
@@ -218,7 +218,7 @@ public sealed class WorkitemService(MuniDicomDbContext db, PartitionService part
             {
                 case ProcedureStepStates.Canceled:
                     db.ChangeTracker.Clear();
-                    return new WorkitemTransition("299 munidicom: The UPS is already in the requested state of CANCELED.");
+                    return new WorkitemTransition("299 munidicom \"The UPS is already in the requested state of CANCELED.\"");
                 case ProcedureStepStates.InProgress:
                     throw DicomServiceException.Conflict("The workitem is IN PROGRESS; cancellation requests are only accepted for SCHEDULED workitems.");
                 case ProcedureStepStates.Completed:

@@ -41,7 +41,10 @@ public static class StoreEndpoints
         var results = new List<StoreInstanceResult>();
         if (mediaType == AcceptNegotiator.ApplicationDicom)
         {
-            results.Add(await StorePartAsync(ctx.Request.Body, partition, study, upsert, store, temp, ct));
+            if (await StorePartAsync(ctx.Request.Body, partition, study, upsert, store, temp, ct) is { } result)
+            {
+                results.Add(result);
+            }
         }
         else if (mediaType == AcceptNegotiator.MultipartRelated)
         {
@@ -65,7 +68,8 @@ public static class StoreEndpoints
             };
 
             MultipartSection? section;
-            while ((section = await ReadSectionAsync(reader, ct)) is not null)
+            var emptyBody = false;
+            while (!emptyBody && (section = await ReadSectionAsync(reader, ct)) is not null)
             {
                 var partType = section.ContentType is { } pt && MediaTypeHeaderValue.TryParse(pt, out var parsed) ? parsed.MediaType.Value : null;
                 if (partType is not null && !partType.Equals(AcceptNegotiator.ApplicationDicom, StringComparison.OrdinalIgnoreCase))
@@ -76,7 +80,14 @@ public static class StoreEndpoints
                     continue;
                 }
 
-                results.Add(await StorePartAsync(section.Body, partition, study, upsert, store, temp, ct));
+                if (await StorePartAsync(section.Body, partition, study, upsert, store, temp, ct, boundary) is { } result)
+                {
+                    results.Add(result);
+                }
+                else
+                {
+                    emptyBody = true;
+                }
             }
         }
         else
@@ -104,7 +115,9 @@ public static class StoreEndpoints
         }
     }
 
-    private static async Task<StoreInstanceResult> StorePartAsync(Stream body, string partition, string? study, bool upsert, StoreService store, TempFiles temp, CancellationToken ct)
+    /// <summary>Spools and stores one part; returns null for an empty trailing part.</summary>
+    private static async Task<StoreInstanceResult?> StorePartAsync(
+        Stream body, string partition, string? study, bool upsert, StoreService store, TempFiles temp, CancellationToken ct, string? boundary = null)
     {
         await using var spool = temp.Create();
         try
@@ -115,13 +128,34 @@ public static class StoreEndpoints
         {
             throw DicomServiceException.BadRequest("The request body is too large or malformed: " + ex.Message);
         }
+        catch (IOException) when (spool.Length == 0 || IsOnlyClosingDelimiter(spool, boundary))
+        {
+            // A multipart body without parts (only delimiters) means "no content" (204), like Azure.
+            return null;
+        }
+        catch (IOException ex)
+        {
+            throw DicomServiceException.BadRequest("The multipart request body is malformed: " + ex.Message);
+        }
 
         if (spool.Length == 0)
         {
-            return new StoreInstanceResult(null, null, null, null, StoreFailureCodes.ValidationFailure, [], ["DICOM100: The part is empty."]);
+            return null;
         }
 
         spool.Position = 0;
         return await store.StoreAsync(partition, study, spool, upsert, ct);
+    }
+
+    private static bool IsOnlyClosingDelimiter(Stream spool, string? boundary)
+    {
+        if (boundary is null || spool.Length > boundary.Length + 8)
+        {
+            return false;
+        }
+
+        spool.Position = 0;
+        using var reader = new StreamReader(spool, leaveOpen: true);
+        return reader.ReadToEnd().Trim() == $"--{boundary}--";
     }
 }

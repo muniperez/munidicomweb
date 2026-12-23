@@ -75,15 +75,7 @@ internal static class IndexWriter
             return warnings;
         }
 
-        var tagKeys = tags.Select(t => t.Key).ToList();
-        var stale = await db.ExtendedQueryTagValues
-            .Where(v => tagKeys.Contains(v.TagKey) && (
-                (v.Level == QueryTagLevel.Instance && v.InstanceKey == instance.Key) ||
-                (v.Level == QueryTagLevel.Series && v.SeriesKey == instance.SeriesKey) ||
-                (v.Level == QueryTagLevel.Study && v.StudyKey == instance.StudyKey)))
-            .ToListAsync(ct);
-        db.ExtendedQueryTagValues.RemoveRange(stale);
-
+        var extracted = new List<(ExtendedQueryTagEntity Tag, ExtendedQueryTagValueExtractor.ExtractedValue? Value)>();
         foreach (var tag in tags)
         {
             var value = ExtendedQueryTagValueExtractor.Extract(dataset, tag, out var error);
@@ -92,6 +84,22 @@ internal static class IndexWriter
                 warnings.Add(error);
             }
 
+            extracted.Add((tag, value));
+        }
+
+        // Instance values are always replaced; study/series values follow "latest wins" but are not erased by an
+        // instance that simply does not carry the attribute.
+        var replaceKeys = extracted.Where(e => e.Tag.Level == QueryTagLevel.Instance || e.Value is not null).Select(e => e.Tag.Key).ToList();
+        var stale = await db.ExtendedQueryTagValues
+            .Where(v => replaceKeys.Contains(v.TagKey) && (
+                (v.Level == QueryTagLevel.Instance && v.InstanceKey == instance.Key) ||
+                (v.Level == QueryTagLevel.Series && v.SeriesKey == instance.SeriesKey) ||
+                (v.Level == QueryTagLevel.Study && v.StudyKey == instance.StudyKey)))
+            .ToListAsync(ct);
+        db.ExtendedQueryTagValues.RemoveRange(stale);
+
+        foreach (var (tag, value) in extracted)
+        {
             if (value is null)
             {
                 continue;
